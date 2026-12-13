@@ -29,19 +29,17 @@ document.addEventListener("DOMContentLoaded", () => {
 
 function loadDoctorCards() {
   getDoctors()
-    .then(doctors => {
-      const contentDiv = document.getElementById("content");
-      contentDiv.innerHTML = "";
-
-      doctors.forEach(doctor => {
-        const card = createDoctorCard(doctor);
-        contentDiv.appendChild(card);
-      });
-    })
+    .then(renderDoctorCards)
     .catch(error => {
       console.error("Failed to load doctors:", error);
     });
 }
+export function renderDoctorCards(doctors) {
+  const contentDiv = document.getElementById("content");
+  contentDiv.innerHTML = doctors.length ? "" : "<p>No doctors found.</p>";
+  doctors.forEach(doctor => contentDiv.appendChild(createDoctorCard(doctor)));
+}
+
 // Filter Input
 document.getElementById("searchBar").addEventListener("input", filterDoctorsOnChange);
 document.getElementById("filterTime").addEventListener("change", filterDoctorsOnChange);
