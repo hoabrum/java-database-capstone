@@ -1,0 +1,32 @@
+name: Lint Frontend
+
+on: [push, pull_request]
+
+jobs:
+  lint-frontend:
+    runs-on: ubuntu-latest
+    env:
+      STATIC: app/src/main/resources/static
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install linters
+        run: npm install -g htmlhint stylelint stylelint-config-standard eslint@8
+
+      - name: Lint HTML
+        run: htmlhint "$STATIC/index.html" "$STATIC/pages/**/*.html" "app/src/main/resources/templates/**/*.html" || true
+
+      - name: Lint CSS
+        run: |
+          echo '{"extends":"stylelint-config-standard"}' > "$RUNNER_TEMP/stylelintrc.json"
+          NODE_PATH="$(npm root -g)" stylelint --config "$RUNNER_TEMP/stylelintrc.json" --config-basedir "$(npm root -g)" "$STATIC/assets/css/**/*.css" || true
+
+      - name: Lint JavaScript
+        run: |
+          eslint --no-eslintrc --env browser,es2022 --parser-options "ecmaVersion:2022,sourceType:module" \
+            --rule '{"no-undef":"error","no-unused-vars":"warn","no-dupe-keys":"error","no-unreachable":"error"}' \
+            "$STATIC/js/**/*.js" || true
